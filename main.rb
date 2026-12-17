@@ -9,6 +9,9 @@ def env_has_key(key)
 end
 
 MINUTES_IN_A_DAY = 1440
+
+if __FILE__ == $PROGRAM_NAME
+
 file = env_has_key('AC_TESTINIUM_APP_PATH')
 $file = file
 $file_name = File.basename(file)
@@ -27,6 +30,8 @@ date_now = DateTime.now
 $end_time = date_now + Rational(timeout, MINUTES_IN_A_DAY)
 $time_period = 30
 
+end # if __FILE__ == $PROGRAM_NAME
+
 def get_parsed_response(response)
   JSON.parse(response, symbolize_names: true)
 rescue JSON::ParserError, TypeError => e
@@ -35,6 +40,8 @@ rescue JSON::ParserError, TypeError => e
 end
 
 def calc_percent(numerator, denominator)
+  raise ArgumentError, "calc_percent requires numeric values (numerator: #{numerator.inspect}, denominator: #{denominator.inspect})" if numerator.nil? || denominator.nil?
+
   if !(denominator >= 0)
     puts "Invalid numerator or denominator numbers"
     exit(1)
@@ -187,6 +194,9 @@ end
 def update_project(project, file_response, access_token)
   count = 1
 
+  raise("Project not found. Unexpected response from Testinium: #{project.inspect}") unless project.is_a?(Hash)
+  raise("Upload error. Unexpected upload response from Testinium: #{file_response.inspect}") unless file_response.is_a?(Hash)
+
   file_token = file_response[:file_token]
   ios_meta = file_response[:meta_data]
   raise('Upload error. File token not found.') if file_token.nil?
@@ -287,7 +297,9 @@ def get_report(execution_id, access_token)
       puts('Report received successfully...')
 
       data = get_parsed_response(res.body)
-      result_summary = data[:result_summary]
+      result_summary = data.is_a?(Hash) ? data[:result_summary] : nil
+      raise("Report error. result_summary not found in Testinium execution #{execution_id} response: #{data.inspect}") unless result_summary.is_a?(Hash)
+
       result_failure_summary = result_summary[:FAILURE] || 0
       result_error_summary = result_summary[:ERROR] || 0
       result_success_summary = result_summary[:SUCCESS] || 0
@@ -329,6 +341,8 @@ def get_report(execution_id, access_token)
   exit(1)
 end
 
+if __FILE__ == $PROGRAM_NAME
+
 access_token = login()
 check_status(access_token)
 project = find_project(access_token)
@@ -337,3 +351,5 @@ update_project(project, file_response, access_token)
 execution_id = start(access_token)
 check_status(access_token)
 get_report(execution_id, access_token)
+
+end # if __FILE__ == $PROGRAM_NAME

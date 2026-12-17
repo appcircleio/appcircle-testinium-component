@@ -22,3 +22,13 @@ Run your test plans with Testinium
 - `AC_TESTINIUM_RESULT_FAILURE_SUMMARY`: Total number of failures in test results.
 - `AC_TESTINIUM_RESULT_ERROR_SUMMARY`: Total number of errors in test results.
 - `AC_TESTINIUM_RESULT_SUCCESS_SUMMARY`: Total number of successes in test results.
+
+## Running tests
+
+Requires [RSpec](https://rspec.info) gem and Ruby standard library (Coverage). No Gemfile or Bundler needed.
+
+```bash
+ruby test/test_main.rb
+```
+
+All Testinium API calls are stubbed; no real network requests are made. A coverage report is printed at the end of each run.
